@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f4f0" />
+    <meta name="description" content="页令：一句话完成多文件打印设置，逐份核对后生成清单。" />
+    <title>页令 · 多文件打印设置</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="页令首页"><svg class="brand-symbol" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h10l5 5V24h-15z"/><path d="M16.5 3.5v5h5"/><path d="M10.5 14h.1m7 0h.1" stroke-width="2.4"/><path d="M10.5 18c1.8 1.8 5.2 1.8 7 0"/></svg>页令<span class="brand-subtitle">打印设置助手</span></a>
+        <span class="demo-badge">演示版</span>
+      </header>
+      <main id="top">
+        <div class="stage-label"><span id="stageLabel">01 / 描述需求</span></div>
+        <section id="inputPanel" class="main-card" aria-labelledby="inputHeading">
+          <div class="card-intro">
+            <p class="eyebrow">多文件打印，一次说清</p>
+            <h1 id="inputHeading">你想怎么打印？</h1>
+            <p>说出整体要求，也可以指定某一份文件。页令会整理成逐份设置，等你确认。</p>
+          </div>
+          <div class="files-bar">
+            <div class="files-bar-top">
+              <div class="file-summary"><svg class="file-stack-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5h9l3 3V20H8z"/><path d="M17 4.5v3h3"/><path d="M4 8v12h2"/><path d="M11 12h6m-6 3h4"/></svg><span class="files-label">本次文件</span><strong id="fileCount">0 份文件</strong></div>
+              <label class="file-add">＋ 添加文件<input id="fileInput" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg" /></label>
+            </div>
+            <details id="filesDetails" class="files-details">
+              <summary>查看文件与顺序 <span aria-hidden="true">⌄</span></summary>
+              <ul id="fileList" class="file-list" aria-live="polite"></ul>
+            </details>
+          </div>
+          <label for="requestText" class="input-label">打印要求</label>
+          <div class="request-box">
+            <textarea id="requestText" rows="4" placeholder="例如：第一份彩色单面，其他黑白双面"></textarea>
+            <div class="request-footer">
+              <span id="speechStatus" class="speech-status"></span>
+              <button id="micButton" class="icon-button" type="button" aria-label="开始语音输入" title="语音输入"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-4 0h8"/></svg><span>语音输入</span></button>
+            </div>
+          </div>
+          <p id="inputMessage" class="input-message" role="status" hidden></p>
+          <button id="parseButton" class="primary-button" type="button">生成打印设置 <span aria-hidden="true">→</span></button>
+          <details id="otherMethods" class="other-methods">
+            <summary>其他方式？ <span aria-hidden="true">⌄</span></summary>
+            <div class="other-content">
+              <p>要求很简单时，可以直接选择：</p>
+              <div class="quick-actions" role="group" aria-label="快捷设置">
+                <button class="quick-btn" type="button" data-quick="single">全部单面</button>
+                <button class="quick-btn" type="button" data-quick="double">全部双面</button>
+                <button class="quick-btn" type="button" data-quick="separate">逐份设置</button>
+              </div>
+              <div class="examples">
+                <span>试用示例</span>
+                <button type="button" data-example="普通双面打印">普通双面打印</button>
+                <button type="button" data-example="第一个文件彩色单面打印，别的黑白双面打印">第一份彩色，其余黑白双面</button>
+              </div>
+            </div>
+          </details>
+          <p class="privacy-note">文件保留在当前浏览器页面，不上传服务器；关闭页面后需重新选择。</p>
+        </section>
+        <section id="reviewPanel" class="main-card review-panel" hidden aria-labelledby="reviewHeading">
+          <div class="review-topline"><button id="editRequestButton" class="back-link" type="button">← 修改要求</button><span id="readyCount" class="ready-count">0 / 0 已明确单双面</span></div>
+          <div class="card-intro review-intro">
+            <p class="eyebrow">核对结果</p>
+            <h1 id="reviewHeading">请确认每份文件</h1>
+            <p>已将你的要求填入下方。单双面需要明确；颜色和份数也请一起检查。</p>
+          </div>
+          <div id="messageBox" class="message-box" aria-live="polite"></div>
+          <div id="reviewList" class="review-list"></div>
+          <details class="processing-details"><summary>处理方式说明</summary><p id="modelStatus" class="model-status">正在检测浏览器内置 AI；无模型时使用快速解析。</p></details>
+          <div class="review-bottom"><button id="confirmButton" class="primary-button" type="button" disabled>确认并生成清单 <span aria-hidden="true">→</span></button></div>
+        </section>
+        <section id="orderPanel" class="main-card order-panel" hidden aria-labelledby="orderHeading">
+          <div class="order-icon" aria-hidden="true"><svg viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4h16l7 7v27H10z"/><path d="M26 4v7h7"/><path d="m16 24 4 4 8-9"/></svg></div>
+          <div class="card-intro order-intro">
+            <p class="eyebrow">模拟清单</p>
+            <h1 id="orderHeading">设置已确认</h1>
+            <p>每份文件的设置已自动带入下方模拟清单，可直接检查或下载。</p>
+          </div>
+          <div id="orderList" class="order-list"></div>
+          <div class="order-actions">
+            <button id="backButton" class="secondary-button" type="button">返回修改</button>
+            <button id="downloadButton" class="primary-button" type="button">下载设置清单</button>
+          </div>
+          <section class="printer-panel" aria-labelledby="printerHeading">
+            <div class="printer-heading"><div><p class="eyebrow">设备准备</p><h2 id="printerHeading">蓝牙打印机</h2></div><span>待设备验证</span></div>
+            <p id="printJobStatus" class="printer-status"></p>
+            <p id="bluetoothStatus" class="printer-status" role="status"></p>
+            <div class="printer-actions">
+              <button id="bluetoothButton" class="printer-link" type="button">选择附近的 BLE 设备</button>
+              <button id="downloadJobButton" class="printer-link" type="button">下载任务配置（不含文件）</button>
+            </div>
+            <p class="printer-note">连接仅验证蓝牙链路。发送 PDF 和控制彩色、双面，仍需适配具体打印机型号与协议；此版本不会向设备发送文件。</p>
+          </section>
+          <p class="privacy-note">演示版不会付款或产生真实打印订单。</p>
+        </section>
+      </main>
+      <footer>页令 · 原创功能演示</footer>
+    </div>
+  </body>
+</html>
