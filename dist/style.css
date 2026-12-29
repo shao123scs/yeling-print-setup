@@ -41,11 +41,16 @@ h1 { margin: 0 0 18px; font-size: clamp(36px, 5vw, 49px); font-weight: 550; line
 .file-stack-icon { width: 20px; height: 20px; flex: none; color: #a57559; }
 .files-label { color: #888b81; font-size: 12px; letter-spacing: .04em; }
 .files-bar strong { color: var(--ink); font-size: 15px; font-weight: 600; }
-.file-add { color: var(--soft-ink); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 0; background: transparent; padding: 10px 0 10px 12px; }
+.file-add { position: relative; display: inline-flex; align-items: center; min-height: 44px; color: var(--soft-ink); font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; padding: 0 0 0 12px; }
 .file-add:hover { text-decoration: underline; text-underline-offset: 3px; }
-.file-picker { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.file-picker { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .files-bar.drag-over { border-color: #a57559; background: #f0eee7; }
 .file-help { margin: -30px 0 34px; color: #85877f; font-size: 14px; line-height: 1.6; }
+.file-fallback { margin: -20px 0 34px; color: #62685d; font-size: 14px; }
+.file-fallback summary { cursor: pointer; width: fit-content; }
+.file-fallback p { max-width: 640px; line-height: 1.7; margin: 12px 0; }
+.file-fallback input { max-width: 100%; font-size: 14px; }
+.file-fallback[open] { margin-bottom: 28px; }
 .files-details { border-top: 1px solid var(--faint-line); }
 .files-details summary { list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 46px; color: #84877e; font-size: 12px; cursor: pointer; }
 .files-details summary::-webkit-details-marker, .other-methods summary::-webkit-details-marker { display: none; }
