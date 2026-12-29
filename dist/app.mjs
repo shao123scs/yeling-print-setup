@@ -437,17 +437,6 @@ function addLocalFiles(fileList) {
   setMessage(`已添加 ${incoming.length} 份文件，当前共 ${state.files.length} 份。${skipped ? `另有 ${skipped} 份未加入（空文件或超过 ${MAX_FILES} 份上限）。` : ""}文件内容仅留在当前页面。`, skipped ? "info" : "success");
 }
 
-function openFilePicker() {
-  const picker = $("fileInput");
-  try {
-    if (typeof picker.showPicker === "function") picker.showPicker();
-    else picker.click();
-  } catch {
-    try { picker.click(); }
-    catch { showInputMessage("无法打开文件选择器。请在系统浏览器中打开本页，或从文件管理器拖入文件。"); }
-  }
-}
-
 function setupFileDrop() {
   const bar = document.querySelector(".files-bar");
   bar.addEventListener("dragover", event => {
@@ -506,11 +495,12 @@ function setupSpeech() {
   };
 }
 
-$("addFilesButton").addEventListener("click", openFilePicker);
-$("fileInput").addEventListener("change", event => {
-  if (event.target.files?.length) addLocalFiles(event.target.files);
-  event.target.value = "";
-});
+for (const id of ["fileInput", "fallbackFileInput"]) {
+  $(id).addEventListener("change", event => {
+    if (event.target.files?.length) addLocalFiles(event.target.files);
+    event.target.value = "";
+  });
+}
 $("parseButton").addEventListener("click", parseRequest);
 $("requestText").addEventListener("keydown", event => {
   if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) parseRequest();
