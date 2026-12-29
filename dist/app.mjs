@@ -5,6 +5,8 @@ import { bluetoothEnvironment, connectBleDevice } from "./bluetooth-printer.mjs"
 const $ = (id) => document.getElementById(id);
 const colorLabel = { bw: "黑白", color: "彩色" };
 const sidesLabel = { single: "单面", double: "双面" };
+const MAX_FILES = 8;
+let nextFileId = 0;
 const state = {
   files: [],
   result: { items: [], issues: [], hasSettings: false },
@@ -414,14 +416,54 @@ function downloadJobManifest() {
 }
 
 function addLocalFiles(fileList) {
-  const selected = Array.from(fileList).filter(file => file.name);
-  if (!selected.length) return;
-  const current = state.files;
-  const incoming = selected.map((file, index) => ({ id: `${Date.now()}-${index}`, name: file.name, source: "local", file }));
-  setFiles([...current, ...incoming].slice(0, 8));
+  const selected = Array.from(fileList ?? []).filter(file => file?.name);
+  if (!selected.length) {
+    showInputMessage("没有收到文件。请先把文件保存到设备，再用“添加文件”选择。");
+    return;
+  }
+  const valid = selected.filter(file => file.size > 0);
+  const available = Math.max(0, MAX_FILES - state.files.length);
+  const incoming = valid.slice(0, available).map(file => ({
+    id: `file-${++nextFileId}`, name: file.name, source: "local", file,
+  }));
+  if (!incoming.length) {
+    showInputMessage(available ? "所选文件为空，请换一份文件。" : `最多添加 ${MAX_FILES} 份文件，请先移除一份。`);
+    return;
+  }
+  setFiles([...state.files, ...incoming]);
   $("filesDetails").open = true;
   $("requestText").value = "";
-  setMessage("文件已添加并保留在当前页面，文件内容未上传。", "success");
+  const skipped = selected.length - incoming.length;
+  setMessage(`已添加 ${incoming.length} 份文件，当前共 ${state.files.length} 份。${skipped ? `另有 ${skipped} 份未加入（空文件或超过 ${MAX_FILES} 份上限）。` : ""}文件内容仅留在当前页面。`, skipped ? "info" : "success");
+}
+
+function openFilePicker() {
+  const picker = $("fileInput");
+  try {
+    if (typeof picker.showPicker === "function") picker.showPicker();
+    else picker.click();
+  } catch {
+    try { picker.click(); }
+    catch { showInputMessage("无法打开文件选择器。请在系统浏览器中打开本页，或从文件管理器拖入文件。"); }
+  }
+}
+
+function setupFileDrop() {
+  const bar = document.querySelector(".files-bar");
+  bar.addEventListener("dragover", event => {
+    if (!Array.from(event.dataTransfer?.types ?? []).includes("Files")) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    bar.classList.add("drag-over");
+  });
+  bar.addEventListener("dragleave", event => {
+    if (!bar.contains(event.relatedTarget)) bar.classList.remove("drag-over");
+  });
+  bar.addEventListener("drop", event => {
+    event.preventDefault();
+    bar.classList.remove("drag-over");
+    addLocalFiles(event.dataTransfer?.files);
+  });
 }
 
 function setupSpeech() {
@@ -464,8 +506,9 @@ function setupSpeech() {
   };
 }
 
+$("addFilesButton").addEventListener("click", openFilePicker);
 $("fileInput").addEventListener("change", event => {
-  addLocalFiles(event.target.files);
+  if (event.target.files?.length) addLocalFiles(event.target.files);
   event.target.value = "";
 });
 $("parseButton").addEventListener("click", parseRequest);
@@ -485,6 +528,8 @@ $("downloadJobButton").addEventListener("click", downloadJobManifest);
 $("bluetoothButton").addEventListener("click", toggleBluetoothConnection);
 
 setupSpeech();
+setupFileDrop();
 detectModel();
 setFiles([]);
 showStage("input");
+
