@@ -26,8 +26,7 @@
           <div class="files-bar">
             <div class="files-bar-top">
               <div class="file-summary"><svg class="file-stack-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5h9l3 3V20H8z"/><path d="M17 4.5v3h3"/><path d="M4 8v12h2"/><path d="M11 12h6m-6 3h4"/></svg><span class="files-label">本次文件</span><strong id="fileCount">0 份文件</strong></div>
-              <button id="addFilesButton" class="file-add" type="button">＋ 添加文件</button>
-              <input id="fileInput" class="file-picker" type="file" multiple aria-label="选择要打印的文件" />
+              <label class="file-add">＋ 添加文件<input id="fileInput" class="file-picker" type="file" multiple aria-label="选择要打印的文件" /></label>
             </div>
             <details id="filesDetails" class="files-details">
               <summary>查看文件与顺序 <span aria-hidden="true">⌄</span></summary>
@@ -35,6 +34,11 @@
             </details>
           </div>
           <p class="file-help">可选择设备中的文件，也可从文件管理器拖到上方。QQ、微信里的文件请先保存到设备；最多 8 份。此处仅整理设置，不上传文件。</p>
+          <details class="file-fallback">
+            <summary>点“添加文件”没有反应？</summary>
+            <p>试试下面的浏览器原生按钮，或把文件从文件管理器拖到上方。若仍打不开，请复制网址到最新版 Edge 或 Chrome。</p>
+            <input id="fallbackFileInput" type="file" multiple aria-label="备用文件选择入口" />
+          </details>
           <label for="requestText" class="input-label">打印要求</label>
           <div class="request-box">
             <textarea id="requestText" rows="4" placeholder="例如：第一份彩色单面，其他黑白双面"></textarea>
